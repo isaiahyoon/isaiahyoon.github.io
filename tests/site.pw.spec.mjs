@@ -433,11 +433,19 @@ test('work preview labels remain unboxed and legible against their backgrounds',
   }
 });
 
-test('new projects appear in the work grid and carousel in both languages', async ({ page, base }) => {
+test('project cards retain their links and brand marks in both languages', async ({ page, base }) => {
   const projects = [
-    { selector: 'basketball', title: 'Yoon Basketball Training', site: 'https://yoonbasketballtraining.com/', instagram: 'https://instagram.com/yoonbasketballtraining' },
-    { selector: 'atlanta', title: 'Atlanta Coding Academy', site: 'https://atlantacodingacademy.org/', instagram: 'https://instagram.com/atlantacodingacademy' },
-    { selector: 'stones', title: 'David’s Stones Golf Club', site: 'https://davidsstonesgolfclub.com/', instagram: 'https://instagram.com/davidsstonesgolfclub' }
+    { selector: 'word', title: 'The Amazing Word', site: 'https://theamazingword.org/about', instagram: 'https://instagram.com/theamazingwordapp', logo: '/assets/the-amazing-word-logo.png' },
+    { selector: 'church', title: 'Immanuel Church of America', site: 'https://immanuelchurchofamerica.org', instagram: 'https://instagram.com/immanuelchurchofamerica', logo: '/assets/immanuel-logo.png' },
+    { selector: 'stones', title: 'David’s Stones Golf Club', site: 'https://davidsstonesgolfclub.com/', instagram: 'https://instagram.com/davidsstonesgolfclub', logo: '/assets/david-stones-golf-club-logo.png' },
+    { selector: 'hrr', title: 'Human Rhythm Records', site: 'https://humanrhythmrecords.com/', instagram: 'https://instagram.com/humanrhythmrecords', logo: '/assets/human-rhythm-records-logo.png', serviceLogo: '/assets/human-rhythm-records-logo-light.png' },
+    { selector: 'smile', title: 'Make a Smile', site: 'https://makeasmileatl.org/', instagram: 'https://instagram.com/makeasmile_homeless_ministry', logo: '/assets/make-a-smile-logo.svg' },
+    { selector: 'basketball', title: 'Yoon Basketball Training', site: 'https://yoonbasketballtraining.com/', instagram: 'https://instagram.com/yoonbasketballtraining', logo: '/assets/ybt-logo.png' },
+    { selector: 'atlanta', title: 'Atlanta Coding Academy', site: 'https://atlantacodingacademy.org/', instagram: 'https://instagram.com/atlantacodingacademy', logo: '/assets/atlanta-coding-academy-logo.png' },
+  ];
+  const concepts = [
+    { selector: 'academy', title: 'Doan Math Academy', wordmark: 'DMA' },
+    { selector: 'cafe', title: 'The Café', wordmark: 'THE CAFÉ' }
   ];
   for (const language of ['', '?lang=ko']) {
     for (const route of ['/work', '/services']) {
@@ -449,11 +457,56 @@ test('new projects appear in the work grid and carousel in both languages', asyn
         const instagram = card.locator('.instagram-link');
         await expect(site).toHaveAttribute('href', project.site);
         await expect(instagram).toHaveAttribute('href', project.instagram);
+        if (project.logo) {
+          const logoPath = route === '/services' ? project.serviceLogo ?? project.logo : project.logo;
+          const logo = card.locator(`img[src="${logoPath}"]`);
+          await expect(logo).toBeVisible();
+          expect(await logo.evaluate(image => image.complete && image.naturalWidth > 0)).toBe(true);
+          if (logoPath.endsWith('.png')) {
+            const edgeAlpha = await logo.evaluate(image => {
+              const canvas = document.createElement('canvas');
+              canvas.width = image.naturalWidth;
+              canvas.height = image.naturalHeight;
+              const context = canvas.getContext('2d');
+              context.drawImage(image, 0, 0);
+              const { width, height } = canvas;
+              return [
+                context.getImageData(0, 0, 1, 1).data[3],
+                context.getImageData(width - 1, 0, 1, 1).data[3],
+                context.getImageData(0, height - 1, 1, 1).data[3],
+                context.getImageData(width - 1, height - 1, 1, 1).data[3],
+              ];
+            });
+            expect(edgeAlpha).toEqual([0, 0, 0, 0]);
+          }
+          if (project.selector === 'hrr') {
+            const opaqueWhitePixels = await logo.evaluate(image => {
+              const canvas = document.createElement('canvas');
+              canvas.width = image.naturalWidth;
+              canvas.height = image.naturalHeight;
+              const context = canvas.getContext('2d');
+              context.drawImage(image, 0, 0);
+              const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+              let count = 0;
+              for (let index = 0; index < pixels.length; index += 4) {
+                if (pixels[index] > 245 && pixels[index + 1] > 245 && pixels[index + 2] > 245 && pixels[index + 3] > 240) count++;
+              }
+              return count;
+            });
+            expect(opaqueWhitePixels).toBe(0);
+          }
+        }
         for (const link of [site, instagram]) {
           await expect(link).toHaveAttribute('target', '_blank');
           await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
         }
         if (language) await expect(site).toContainText('방문하기');
+      }
+      for (const concept of concepts) {
+        const card = page.locator(route === '/work' ? `.${concept.selector}-concept` : `.featured-project.${concept.selector}-visual`);
+        await expect(card.getByRole('heading', { name: concept.title })).toHaveCount(1);
+        const wordmark = card.locator(route === '/work' ? '.concept-wordmark' : '.project-brand-wordmark');
+        await expect(wordmark).toHaveText(concept.wordmark);
       }
       if (route === '/work') {
         await expect(page.locator('.atlanta-card .project-body > p:not(.project-kicker)')).toContainText(language ? '준비 단계' : 'pre-launch');
