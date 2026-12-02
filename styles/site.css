@@ -632,10 +632,10 @@ h2 em {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  width: min(78%, 380px);
-  height: 250px;
+  width: min(75%, 360px);
+  height: 240px;
   overflow: hidden;
-  padding: 30px 34px;
+  padding: 28px;
   color: #f0eee9;
   border: 1px solid rgba(226, 190, 129, 0.38);
   background:
@@ -643,7 +643,7 @@ h2 em {
     url("/assets/pyro-lazuli-spotify-header.jpg") center / cover no-repeat,
     #101d32;
   box-shadow: 0 18px 38px rgba(0, 0, 0, 0.34), 0 0 24px rgba(237, 198, 139, 0.08);
-  transform: rotate(-2deg) translateY(-6px);
+  transform: rotate(-3deg) translateY(-6px);
 }
 .smile-frame::after {
   position: absolute;
