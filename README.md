@@ -24,6 +24,10 @@ Navigation uses Work, Services, Résumé, and Contact on desktop and mobile. On 
 
 The Services work carousel includes all projects and independent concepts. Visitors navigate it manually, and transitions respect reduced-motion preferences; without JavaScript, the cards remain in a grid.
 
+Work and Services cards use gold-edged hover and keyboard-focus highlights, with lifted Work cards and subtly enlarged previews. Reduced-motion preferences disable movement. At widths up to 980px, Pyro Lazuli's links use a two-column layout: website and Instagram above Spotify and Apple Music.
+
+Links throughout the site share hover and keyboard-focus effects: glowing text, responsive underlines, and animated arrows. Navigation and language links reveal an underline, while button links lift with a light sweep. Header and footer home links keep their glow and lift without an underline. Reduced-motion preferences disable link movement and transitions.
+
 The site stays static without a build step, so headers and footers are repeated in the page HTML; keep them consistent when editing. Korean translations live in `assets/ko.js`; project translations identify cards by their project-specific classes rather than their position.
 
 ## Update the résumé
