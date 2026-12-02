@@ -177,18 +177,26 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: '
       }
     });
 
-    test('work page and Make a Smile are accessible from previews', async ({ page, base }) => {
+    test('work page and Pyro Lazuli are accessible from previews', async ({ page, base }) => {
       for (const route of ['/services', '/work']) {
         await page.goto(`${base}${route}`);
-        const project = page.getByRole('link', { name: 'Visit Make a Smile' });
-        await expect(project).toHaveAttribute('href', 'https://makeasmileatl.org/');
+        const project = page.getByRole('link', { name: 'Visit Pyro Lazuli' });
+        await expect(project).toHaveAttribute('href', 'https://pyrolazuli.com/');
         await expect(project).toHaveAttribute('target', '_blank');
         await expect(project).toHaveAttribute('rel', 'noopener noreferrer');
         const card = route === '/work' ? page.locator('.smile-card') : page.locator('.smile-visual');
         const instagram = card.getByRole('link', { name: 'Instagram', exact: true });
-        await expect(instagram).toHaveAttribute('href', 'https://instagram.com/makeasmile_homeless_ministry');
+        await expect(instagram).toHaveAttribute('href', 'https://instagram.com/pyrolazuli');
         await expect(instagram).toHaveAttribute('target', '_blank');
         await expect(instagram).toHaveAttribute('rel', 'noopener noreferrer');
+        const spotify = card.getByRole('link', { name: 'Spotify', exact: true });
+        await expect(spotify).toHaveAttribute('href', 'https://open.spotify.com/artist/6CmWmR7xUuaJbf1rmk2Xyn?si=WcvzqwaMRamsc7MdAZPOCQ');
+        await expect(spotify).toHaveAttribute('target', '_blank');
+        await expect(spotify).toHaveAttribute('rel', 'noopener noreferrer');
+        const appleMusic = card.getByRole('link', { name: 'Apple Music', exact: true });
+        await expect(appleMusic).toHaveAttribute('href', 'https://music.apple.com/us/artist/pyro-lazuli/6841244929');
+        await expect(appleMusic).toHaveAttribute('target', '_blank');
+        await expect(appleMusic).toHaveAttribute('rel', 'noopener noreferrer');
         if (route !== '/work') {
           await page.getByRole('link', { name: 'Explore all work' }).click();
           await expect(page).toHaveURL(`${base}/work`);
@@ -247,7 +255,7 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: '
       await expect(previewChurchInstagram).toHaveAttribute('href', 'https://instagram.com/immanuelchurchofamerica');
       await expect(previewChurchInstagram).toHaveAttribute('target', '_blank');
       await expect(previewChurchInstagram).toHaveAttribute('rel', 'noopener noreferrer');
-      for (const [name, url] of [['Visit The Amazing Word', 'https://theamazingword.org/about'], ['Visit the church website', 'https://immanuelchurchofamerica.org'], ['Visit David’s Stones Golf Club', 'https://davidsstonesgolfclub.com/'], ['Visit Make a Smile', 'https://makeasmileatl.org/']]) {
+      for (const [name, url] of [['Visit The Amazing Word', 'https://theamazingword.org/about'], ['Visit the church website', 'https://immanuelchurchofamerica.org'], ['Visit David’s Stones Golf Club', 'https://davidsstonesgolfclub.com/'], ['Visit Pyro Lazuli', 'https://pyrolazuli.com/']]) {
         const previewLink = preview.getByRole('link', { name });
         await expect(previewLink).toBeVisible();
         await expect(previewLink).toHaveAttribute('href', url);
@@ -353,6 +361,131 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: '
   });
 }
 
+test('all site links highlight on keyboard focus without motion or changed destinations', async ({ page, base }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const route of ['/', '/work', '/services', '/contact', '/resume']) {
+    await page.goto(`${base}${route}`);
+    await page.mouse.move(0, 0);
+    for (const link of await page.locator('a[href]').all()) {
+      const href = await link.getAttribute('href');
+      const idleShadow = await link.evaluate(element => getComputedStyle(element).textShadow);
+      await link.focus();
+      const focused = await link.evaluate(element => {
+        const style = getComputedStyle(element);
+        return {
+          shadow: style.textShadow,
+          outline: style.outlineStyle,
+          translate: style.translate,
+          transition: style.transitionDuration,
+          arrowsStill: [...element.querySelectorAll('.link-arrow')].every(arrow => getComputedStyle(arrow).translate === 'none')
+        };
+      });
+      expect(focused.shadow, `${route}: ${href}`).not.toBe(idleShadow);
+      expect(focused.outline).not.toBe('none');
+      expect(focused.translate).toBe('none');
+      expect(focused.transition).toBe('0s');
+      expect(focused.arrowsStill).toBe(true);
+      await expect(link).toHaveAttribute('href', href);
+    }
+  }
+});
+
+test('navigation, buttons, and text links animate on hover', async ({ page, base }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto(base);
+  for (const selector of ['.brand', 'nav a', '.language-switch', '.button-dark', '.text-link', '.button-light', '.footer-brand', '.footer a[href^="mailto:"]']) {
+    const link = page.locator(selector).first();
+    await link.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    const idle = await link.evaluate(element => ({
+      shadow: getComputedStyle(element).textShadow,
+      underline: getComputedStyle(element).textUnderlineOffset
+    }));
+    await link.hover();
+    await expect.poll(() => link.evaluate(element => getComputedStyle(element).textShadow)).not.toBe(idle.shadow);
+    await expect.poll(() => link.evaluate(element => getComputedStyle(element).textUnderlineOffset)).not.toBe(idle.underline);
+    if (selector === '.brand' || selector === '.footer-brand') {
+      for (const state of ['hover', 'focus']) {
+        if (state === 'focus') await link.focus();
+        expect(await link.evaluate(element => getComputedStyle(element, '::after').content)).toBe('none');
+        expect(await link.evaluate(element => getComputedStyle(element).textDecorationLine)).toBe('none');
+      }
+    }
+    if (await link.locator('.link-arrow').count()) {
+      await expect.poll(() => link.locator('.link-arrow').evaluate(element => parseFloat(getComputedStyle(element).translate))).toBeGreaterThan(0);
+    }
+    if (await link.evaluate(element => element.classList.contains('button'))) {
+      expect(await link.evaluate(element => getComputedStyle(element).backgroundImage)).not.toBe('none');
+      await expect.poll(() => link.evaluate(element => parseFloat(getComputedStyle(element).translate.split(' ')[1]))).toBeLessThan(0);
+    }
+  }
+});
+
+test('Pyro Lazuli links form two rows on smaller screens in both languages', async ({ page, base }) => {
+  for (const width of [320, 360, 402, 600, 768, 980]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const language of ['', '?lang=ko']) {
+      for (const route of ['/work', '/services']) {
+        await page.goto(`${base}${route}${language}`);
+        const card = page.locator(route === '/work' ? '.smile-card' : '.featured-project.smile-visual');
+        await card.scrollIntoViewIfNeeded();
+        const boxes = await card.locator('.project-links a').evaluateAll(links => links.map(link => {
+          const bounds = link.getBoundingClientRect();
+          const container = link.parentElement.getBoundingClientRect();
+          return {
+            x: bounds.x,
+            y: bounds.y,
+            bottom: bounds.bottom,
+            contained: bounds.left >= container.left && bounds.right <= container.right,
+            fits: link.scrollWidth <= link.clientWidth
+          };
+        }));
+        expect(boxes).toHaveLength(4);
+        expect(boxes[0].y).toBeCloseTo(boxes[1].y, 0);
+        expect(boxes[2].y).toBeCloseTo(boxes[3].y, 0);
+        expect(boxes[0].x).toBeCloseTo(boxes[2].x, 0);
+        expect(boxes[1].x).toBeCloseTo(boxes[3].x, 0);
+        expect(boxes[2].y).toBeGreaterThanOrEqual(Math.max(boxes[0].bottom, boxes[1].bottom));
+        for (const box of boxes) {
+          expect(box.contained, `${route}${language} at ${width}px`).toBe(true);
+          expect(box.fits, `${route}${language} at ${width}px`).toBe(true);
+        }
+        await expect(card.locator('.project-links a').nth(2)).toHaveText('Spotify');
+        await expect(card.locator('.project-links a').nth(3)).toHaveText('Apple Music');
+      }
+    }
+  }
+});
+
+test('project card effects support hover, keyboard focus, and reduced motion', async ({ page, base }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const route of ['/work', '/services']) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.goto(`${base}${route}`);
+    const card = page.locator(route === '/work' ? '.project-card' : '.featured-project').first();
+    await card.scrollIntoViewIfNeeded();
+    await page.mouse.move(0, 0);
+    const idleShadow = await card.evaluate(element => getComputedStyle(element).boxShadow);
+    await card.hover();
+    await expect.poll(() => card.evaluate(element => getComputedStyle(element, '::after').opacity)).toBe('1');
+    expect(await card.evaluate(element => getComputedStyle(element).boxShadow)).not.toBe(idleShadow);
+    if (route === '/work') {
+      const preview = card.locator('.project-visual > :not(.visual-label)').first();
+      await expect.poll(() => preview.evaluate(element => Number(getComputedStyle(element).scale))).toBeGreaterThan(1);
+    }
+    await page.mouse.move(0, 0);
+    await card.locator('.project-link').first().focus();
+    await expect.poll(() => card.evaluate(element => getComputedStyle(element, '::after').opacity)).toBe('1');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await card.evaluate(element => getComputedStyle(element).translate)).toBe('none');
+    expect(await card.evaluate(element => getComputedStyle(element).transitionDuration)).toBe('0s');
+    expect(await card.locator('.link-arrow').first().evaluate(element => getComputedStyle(element).translate)).toBe('none');
+    if (route === '/work') {
+      expect(await card.locator('.project-visual > :not(.visual-label)').first().evaluate(element => getComputedStyle(element).scale)).toBe('none');
+    }
+  }
+});
+
 test('last three work previews have distinct tilted offsets without clipping', async ({ page, base }) => {
   for (const width of [1440, 980, 768, 391, 375, 320]) {
     await page.setViewportSize({ width, height: 900 });
@@ -439,7 +572,7 @@ test('project cards retain their links and brand marks in both languages', async
     { selector: 'church', title: 'Immanuel Church of America', site: 'https://immanuelchurchofamerica.org', instagram: 'https://instagram.com/immanuelchurchofamerica', logo: '/assets/immanuel-logo.png' },
     { selector: 'stones', title: 'David’s Stones Golf Club', site: 'https://davidsstonesgolfclub.com/', instagram: 'https://instagram.com/davidsstonesgolfclub', logo: '/assets/david-stones-golf-club-logo.png' },
     { selector: 'hrr', title: 'Human Rhythm Records', site: 'https://humanrhythmrecords.com/', instagram: 'https://instagram.com/humanrhythmrecords', logo: '/assets/human-rhythm-records-logo.png', serviceLogo: '/assets/human-rhythm-records-logo-light.png' },
-    { selector: 'smile', title: 'Make a Smile', site: 'https://makeasmileatl.org/', instagram: 'https://instagram.com/makeasmile_homeless_ministry', logo: '/assets/make-a-smile-logo.svg' },
+    { selector: 'smile', title: 'Pyro Lazuli', site: 'https://pyrolazuli.com/', instagram: 'https://instagram.com/pyrolazuli', spotify: 'https://open.spotify.com/artist/6CmWmR7xUuaJbf1rmk2Xyn?si=WcvzqwaMRamsc7MdAZPOCQ', appleMusic: 'https://music.apple.com/us/artist/pyro-lazuli/6841244929', logo: '/assets/pyro-lazuli-monogram.png' },
     { selector: 'basketball', title: 'Yoon Basketball Training', site: 'https://yoonbasketballtraining.com/', instagram: 'https://instagram.com/yoonbasketballtraining', logo: '/assets/ybt-logo.png' },
     { selector: 'atlanta', title: 'Atlanta Coding Academy', site: 'https://atlantacodingacademy.org/', instagram: 'https://instagram.com/atlantacodingacademy', logo: '/assets/atlanta-coding-academy-logo.png' },
   ];
@@ -453,10 +586,14 @@ test('project cards retain their links and brand marks in both languages', async
       for (const project of projects) {
         const card = page.locator(route === '/work' ? `.${project.selector}-card` : `.featured-project.${project.selector}-visual`);
         await expect(card.getByRole('heading', { name: project.title })).toHaveCount(1);
-        const site = card.locator('.project-link:not(.instagram-link)');
+        const site = card.locator('.project-link:not(.instagram-link):not(.spotify-link):not(.apple-music-link)');
         const instagram = card.locator('.instagram-link');
         await expect(site).toHaveAttribute('href', project.site);
         await expect(instagram).toHaveAttribute('href', project.instagram);
+        if (project.spotify) {
+          await expect(card.locator('.spotify-link')).toHaveAttribute('href', project.spotify);
+          await expect(card.locator('.apple-music-link')).toHaveAttribute('href', project.appleMusic);
+        }
         if (project.logo) {
           const logoPath = route === '/services' ? project.serviceLogo ?? project.logo : project.logo;
           const logo = card.locator(`img[src="${logoPath}"]`);

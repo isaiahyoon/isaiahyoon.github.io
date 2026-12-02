@@ -72,8 +72,10 @@ for (const width of [1440, 320, 360, 402]) {
       }
       await page.locator('nav').getByRole('link', { name: '작업', exact: true }).click();
       await expect(page).toHaveURL(`${base}/work?lang=ko`);
-      await expect(page.getByRole('link', { name: 'Make a Smile 방문하기' })).toHaveAttribute('href', 'https://makeasmileatl.org/');
-      await expect(page.locator('.smile-card').getByRole('link', { name: 'Instagram', exact: true })).toHaveAttribute('href', 'https://instagram.com/makeasmile_homeless_ministry');
+      await expect(page.getByRole('link', { name: 'Pyro Lazuli 방문하기' })).toHaveAttribute('href', 'https://pyrolazuli.com/');
+      await expect(page.locator('.smile-card').getByRole('link', { name: 'Instagram', exact: true })).toHaveAttribute('href', 'https://instagram.com/pyrolazuli');
+      await expect(page.locator('.smile-card').getByRole('link', { name: 'Spotify', exact: true })).toHaveAttribute('href', 'https://open.spotify.com/artist/6CmWmR7xUuaJbf1rmk2Xyn?si=WcvzqwaMRamsc7MdAZPOCQ');
+      await expect(page.locator('.smile-card').getByRole('link', { name: 'Apple Music', exact: true })).toHaveAttribute('href', 'https://music.apple.com/us/artist/pyro-lazuli/6841244929');
       await expect(page.getByRole('heading', { name: /의미를 담은/ })).toBeVisible();
       await expect(page.getByRole('link', { name: 'The Amazing Word 방문하기' })).toHaveAttribute('href', 'https://theamazingword.org/about');
       await expect(page.locator('.word-card').getByRole('link', { name: 'Instagram', exact: true })).toHaveAttribute('href', 'https://instagram.com/theamazingwordapp');
@@ -100,13 +102,15 @@ for (const width of [1440, 320, 360, 402]) {
       await conceptLink.click();
       await expect(page).toHaveURL(`${base}/work?lang=ko#concepts`);
       await page.goto(`${base}/services?lang=ko`);
-      await expect(page.locator('.featured-project .project-kicker')).toHaveText(['성경 읽기 서비스', '교회 웹사이트', '골프 클럽 웹사이트', '독립 레이블', '기독교 사역 웹사이트', '농구 훈련', '코딩 교육', '독립 콘셉트 · 교육', '독립 콘셉트 · 카페']);
+      await expect(page.locator('.featured-project .project-kicker')).toHaveText(['성경 읽기 서비스', '교회 웹사이트', '골프 클럽 웹사이트', '독립 레이블', '아티스트 웹사이트', '농구 훈련', '코딩 교육', '독립 콘셉트 · 교육', '독립 콘셉트 · 카페']);
       await expect(page.locator('.featured-project.hrr-visual').getByRole('link', { name: 'Human Rhythm Records 방문하기' })).toHaveAttribute('href', 'https://humanrhythmrecords.com/');
       await expect(page.locator('.featured-project.hrr-visual').getByRole('link', { name: 'Instagram', exact: true })).toHaveAttribute('href', 'https://instagram.com/humanrhythmrecords');
       await expect(page.locator('.featured-project.academy-visual').getByRole('link', { name: 'Doan Math Academy 콘셉트 보기' })).toHaveAttribute('href', 'https://doan-math-academy-preview.pages.dev/');
       await expect(page.locator('.featured-project.cafe-visual').getByRole('link', { name: 'The Café 콘셉트 보기' })).toHaveAttribute('href', 'https://the-cafe-portfolio-preview.pages.dev/');
-      await expect(page.getByRole('link', { name: 'Make a Smile 방문하기' })).toHaveAttribute('href', 'https://makeasmileatl.org/');
-      await expect(page.locator('.smile-visual').getByRole('link', { name: 'Instagram', exact: true })).toHaveAttribute('href', 'https://instagram.com/makeasmile_homeless_ministry');
+      await expect(page.getByRole('link', { name: 'Pyro Lazuli 방문하기' })).toHaveAttribute('href', 'https://pyrolazuli.com/');
+      await expect(page.locator('.smile-visual').getByRole('link', { name: 'Instagram', exact: true })).toHaveAttribute('href', 'https://instagram.com/pyrolazuli');
+      await expect(page.locator('.smile-visual').getByRole('link', { name: 'Spotify', exact: true })).toHaveAttribute('href', 'https://open.spotify.com/artist/6CmWmR7xUuaJbf1rmk2Xyn?si=WcvzqwaMRamsc7MdAZPOCQ');
+      await expect(page.locator('.smile-visual').getByRole('link', { name: 'Apple Music', exact: true })).toHaveAttribute('href', 'https://music.apple.com/us/artist/pyro-lazuli/6841244929');
       await expect(page.getByRole('link', { name: '모든 작업 살펴보기' })).toHaveAttribute('href', '/work?lang=ko');
       await expect(page.locator('.featured-work').getByRole('link', { name: 'The Amazing Word 방문하기' })).toHaveAttribute('href', 'https://theamazingword.org/about');
       await expect(page.locator('.featured-work .word-visual').getByRole('link', { name: 'Instagram', exact: true })).toHaveAttribute('href', 'https://instagram.com/theamazingwordapp');
