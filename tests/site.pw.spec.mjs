@@ -177,16 +177,16 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: '
       }
     });
 
-    test('work page and Make a Smile are accessible from previews', async ({ page, base }) => {
+    test('work page and Pyrolazuli are accessible from previews', async ({ page, base }) => {
       for (const route of ['/services', '/work']) {
         await page.goto(`${base}${route}`);
-        const project = page.getByRole('link', { name: 'Visit Make a Smile' });
-        await expect(project).toHaveAttribute('href', 'https://makeasmileatl.org/');
+        const project = page.getByRole('link', { name: 'Visit Pyrolazuli' });
+        await expect(project).toHaveAttribute('href', 'https://pyrolazuli.com/');
         await expect(project).toHaveAttribute('target', '_blank');
         await expect(project).toHaveAttribute('rel', 'noopener noreferrer');
         const card = route === '/work' ? page.locator('.smile-card') : page.locator('.smile-visual');
         const instagram = card.getByRole('link', { name: 'Instagram', exact: true });
-        await expect(instagram).toHaveAttribute('href', 'https://instagram.com/makeasmile_homeless_ministry');
+        await expect(instagram).toHaveAttribute('href', 'https://instagram.com/pyrolazuli');
         await expect(instagram).toHaveAttribute('target', '_blank');
         await expect(instagram).toHaveAttribute('rel', 'noopener noreferrer');
         if (route !== '/work') {
@@ -247,7 +247,7 @@ for (const viewport of [{ name: 'desktop', width: 1440, height: 900 }, { name: '
       await expect(previewChurchInstagram).toHaveAttribute('href', 'https://instagram.com/immanuelchurchofamerica');
       await expect(previewChurchInstagram).toHaveAttribute('target', '_blank');
       await expect(previewChurchInstagram).toHaveAttribute('rel', 'noopener noreferrer');
-      for (const [name, url] of [['Visit The Amazing Word', 'https://theamazingword.org/about'], ['Visit the church website', 'https://immanuelchurchofamerica.org'], ['Visit David’s Stones Golf Club', 'https://davidsstonesgolfclub.com/'], ['Visit Make a Smile', 'https://makeasmileatl.org/']]) {
+      for (const [name, url] of [['Visit The Amazing Word', 'https://theamazingword.org/about'], ['Visit the church website', 'https://immanuelchurchofamerica.org'], ['Visit David’s Stones Golf Club', 'https://davidsstonesgolfclub.com/'], ['Visit Pyrolazuli', 'https://pyrolazuli.com/']]) {
         const previewLink = preview.getByRole('link', { name });
         await expect(previewLink).toBeVisible();
         await expect(previewLink).toHaveAttribute('href', url);
@@ -439,7 +439,7 @@ test('project cards retain their links and brand marks in both languages', async
     { selector: 'church', title: 'Immanuel Church of America', site: 'https://immanuelchurchofamerica.org', instagram: 'https://instagram.com/immanuelchurchofamerica', logo: '/assets/immanuel-logo.png' },
     { selector: 'stones', title: 'David’s Stones Golf Club', site: 'https://davidsstonesgolfclub.com/', instagram: 'https://instagram.com/davidsstonesgolfclub', logo: '/assets/david-stones-golf-club-logo.png' },
     { selector: 'hrr', title: 'Human Rhythm Records', site: 'https://humanrhythmrecords.com/', instagram: 'https://instagram.com/humanrhythmrecords', logo: '/assets/human-rhythm-records-logo.png', serviceLogo: '/assets/human-rhythm-records-logo-light.png' },
-    { selector: 'smile', title: 'Make a Smile', site: 'https://makeasmileatl.org/', instagram: 'https://instagram.com/makeasmile_homeless_ministry', logo: '/assets/make-a-smile-logo.svg' },
+    { selector: 'smile', title: 'Pyrolazuli', site: 'https://pyrolazuli.com/', instagram: 'https://instagram.com/pyrolazuli', logo: '/assets/pyrolazuli-logo.svg' },
     { selector: 'basketball', title: 'Yoon Basketball Training', site: 'https://yoonbasketballtraining.com/', instagram: 'https://instagram.com/yoonbasketballtraining', logo: '/assets/ybt-logo.png' },
     { selector: 'atlanta', title: 'Atlanta Coding Academy', site: 'https://atlantacodingacademy.org/', instagram: 'https://instagram.com/atlantacodingacademy', logo: '/assets/atlanta-coding-academy-logo.png' },
   ];
